@@ -32,6 +32,11 @@ const resolvers = {
     info: () => `This is the API of a Hackernews Clone`,
     feed: async (parent: unknown, args: {}, context: GraphQLContext) => {
       return context.prisma.link.findMany()
+    },
+    async comment(parent: unknown, args: { id: string }, context: GraphQLContext) {
+      return context.prisma.comment.findUnique({
+        where: { id: parseInt(args.id) }
+      })
     }
   },
   Link: {
