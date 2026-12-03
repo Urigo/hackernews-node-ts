@@ -4,8 +4,7 @@ import { createSchema } from 'graphql-yoga'
 import { sign } from 'jsonwebtoken'
 import { APP_SECRET } from './auth'
 import type { GraphQLContext } from './context'
-import { Prisma } from './generated/prisma/client'
-import { Link, User, Vote } from './generated/prisma/client'
+import { Link, Prisma, User, Vote } from './generated/prisma/client'
 
 const parseIntSafe = (value: string): number | null => {
   if (/^(\d+)$/.test(value)) {
@@ -26,9 +25,20 @@ const applyTakeConstraints = (params: { min: number; max: number; value: number 
 const typeDefinitions = /* GraphQL */ `
   type Query {
     info: String!
-    feed(filterNeedle: String, skip: Int, take: Int): [Link!]!
+    feed(filterNeedle: String, skip: Int, take: Int, orderBy: LinkOrderByInput): [Link!]!
     comment(id: ID!): Comment
     me: User!
+  }
+
+  input LinkOrderByInput {
+    description: Sort
+    url: Sort
+    createdAt: Sort
+  }
+
+  enum Sort {
+    asc
+    desc
   }
 
   type Mutation {
@@ -83,7 +93,16 @@ const resolvers = {
     info: () => `This is the API of a Hackernews Clone`,
     async feed(
       parent: unknown,
-      args: { filterNeedle?: string; skip?: number; take?: number },
+      args: {
+        filterNeedle?: string
+        skip?: number
+        take?: number
+        orderBy?: {
+          description?: Prisma.SortOrder
+          url?: Prisma.SortOrder
+          createdAt?: Prisma.SortOrder
+        }
+      },
       context: GraphQLContext
     ) {
       const where = args.filterNeedle
@@ -104,7 +123,8 @@ const resolvers = {
       return context.prisma.link.findMany({
         where,
         skip: args.skip,
-        take
+        take,
+        orderBy: args.orderBy
       })
     },
     async comment(parent: unknown, args: { id: string }, context: GraphQLContext) {
