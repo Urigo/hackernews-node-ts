@@ -1,11 +1,13 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3'
+import { PrismaClient } from './generated/prisma/client'
 
-const prisma = new PrismaClient();
+const adapter = new PrismaBetterSqlite3({ url: 'file:./dev.db' })
+const prisma = new PrismaClient({ adapter })
 
 export type GraphQLContext = {
-  prisma: PrismaClient;
-};
+  prisma: PrismaClient
+}
 
 export async function createContext(): Promise<GraphQLContext> {
-  return { prisma };
+  return { prisma }
 }

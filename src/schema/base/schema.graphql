@@ -2,7 +2,6 @@ type Query {
   info: String!
   feed(filterNeedle: String, skip: Int, take: Int): [Link!]!
   comment(id: ID!): Comment
-  link(id: ID!): Link
 }
 
 type Mutation {
@@ -21,5 +20,4 @@ type Comment {
   id: ID!
   createdAt: String!
   body: String!
-  link: Link!
 }
