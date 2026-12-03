@@ -1,12 +1,13 @@
 import { createSchema } from 'graphql-yoga'
 import type { GraphQLContext } from './context'
-import type { Link } from './generated/prisma/client'
+import type { Comment, Link } from './generated/prisma/client'
 
 const typeDefinitions = /* GraphQL */ `
   type Query {
     info: String!
     feed: [Link!]!
     comment(id: ID!): Comment
+    link(id: ID!): Link
   }
 
   type Mutation {
@@ -25,6 +26,7 @@ const typeDefinitions = /* GraphQL */ `
     id: ID!
     createdAt: String!
     body: String!
+    link: Link!
   }
 `
 
@@ -36,6 +38,11 @@ const resolvers = {
     },
     async comment(parent: unknown, args: { id: string }, context: GraphQLContext) {
       return context.prisma.comment.findUnique({
+        where: { id: parseInt(args.id) }
+      })
+    },
+    async link(parent: unknown, args: { id: string }, context: GraphQLContext) {
+      return context.prisma.link.findUnique({
         where: { id: parseInt(args.id) }
       })
     }
@@ -50,6 +57,13 @@ const resolvers = {
         where: {
           linkId: parent.id
         }
+      })
+    }
+  },
+  Comment: {
+    link(parent: Comment, args: {}, context: GraphQLContext) {
+      return context.prisma.link.findUniqueOrThrow({
+        where: { id: parent.linkId }
       })
     }
   },
