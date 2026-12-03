@@ -1,4 +1,5 @@
 import type { QueryResolvers } from './../../../types.generated'
-export const info: NonNullable<QueryResolvers['info']> = async (_parent, _arg, _ctx) => {
-  /* Implement Query.info resolver logic here */
+
+export const info: NonNullable<QueryResolvers['info']> = () => {
+  return `This is the API of a Hackernews Clone`
 }
