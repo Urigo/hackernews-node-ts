@@ -14,7 +14,7 @@ const parseIntSafe = (value: string): number | null => {
 const typeDefinitions = /* GraphQL */ `
   type Query {
     info: String!
-    feed: [Link!]!
+    feed(filterNeedle: String): [Link!]!
     comment(id: ID!): Comment
   }
 
@@ -40,8 +40,17 @@ const typeDefinitions = /* GraphQL */ `
 const resolvers = {
   Query: {
     info: () => `This is the API of a Hackernews Clone`,
-    feed: async (parent: unknown, args: {}, context: GraphQLContext) => {
-      return context.prisma.link.findMany()
+    async feed(parent: unknown, args: { filterNeedle?: string }, context: GraphQLContext) {
+      const where = args.filterNeedle
+        ? {
+            OR: [
+              { description: { contains: args.filterNeedle } },
+              { url: { contains: args.filterNeedle } }
+            ]
+          }
+        : {}
+
+      return context.prisma.link.findMany({ where })
     },
     async comment(parent: unknown, args: { id: string }, context: GraphQLContext) {
       return context.prisma.comment.findUnique({
