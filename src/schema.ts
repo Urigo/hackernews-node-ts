@@ -1,5 +1,8 @@
+import { hash } from 'bcryptjs'
 import { GraphQLError } from 'graphql'
 import { createSchema } from 'graphql-yoga'
+import { sign } from 'jsonwebtoken'
+import { APP_SECRET } from './auth'
 import type { GraphQLContext } from './context'
 import { Prisma } from './generated/prisma/client'
 import type { Link } from './generated/prisma/client'
@@ -25,11 +28,14 @@ const typeDefinitions = /* GraphQL */ `
     info: String!
     feed(filterNeedle: String, skip: Int, take: Int): [Link!]!
     comment(id: ID!): Comment
+    me: User!
   }
 
   type Mutation {
     postLink(url: String!, description: String!): Link!
     postCommentOnLink(linkId: ID!, body: String!): Comment!
+    signup(email: String!, password: String!, name: String!): AuthPayload
+    login(email: String!, password: String!): AuthPayload
   }
 
   type Link {
@@ -37,12 +43,25 @@ const typeDefinitions = /* GraphQL */ `
     description: String!
     url: String!
     comments: [Comment!]!
+    postedBy: User
   }
 
   type Comment {
     id: ID!
     createdAt: String!
     body: String!
+  }
+
+  type AuthPayload {
+    token: String
+    user: User
+  }
+
+  type User {
+    id: ID!
+    name: String!
+    email: String!
+    links: [Link!]!
   }
 `
 
@@ -140,6 +159,25 @@ const resolvers = {
           return Promise.reject(err)
         })
       return newComment
+    },
+    async signup(
+      parent: unknown,
+      args: { email: string; password: string; name: string },
+      context: GraphQLContext
+    ) {
+      // 1
+      const password = await hash(args.password, 10)
+
+      // 2
+      const user = await context.prisma.user.create({
+        data: { ...args, password }
+      })
+
+      // 3
+      const token = sign({ userId: user.id }, APP_SECRET)
+
+      // 4
+      return { token, user }
     }
   }
 }
