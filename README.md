@@ -32,6 +32,9 @@ your code with the solution after each step, or check out any step and continue 
   tutorial (authentication, subscriptions and sorting). The advanced chapters build on the single
   `src/schema.ts` of chapter 10, not on the GraphQL Code Generator setup of chapter 11, so this branch
   starts from the last commit of chapter 10 (`Step 10.3`) and continues with `Step A1.1`.
+- **[`chapter-8-exercise`](https://github.com/Urigo/hackernews-node-ts/tree/chapter-8-exercise)** has
+  the solution of the optional exercise of chapter 8 (`Query.link` and `Comment.link`), `Step 8.7`,
+  on top of `Step 8.6`. Like the tutorial, the next chapters continue without it.
 
 ## Running a step
 
@@ -52,19 +55,19 @@ the commands above create them.
 
 ### Basic tutorial (`main`)
 
-| Chapter                                                                                                                         | Steps                                                                                                                                                                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [1. Project setup](https://the-guild.dev/graphql/yoga-server/tutorial/basic/01-project-setup)                                   | 1.1 `npm init` · 1.2 install TypeScript, tsx and cross-env · 1.3 configure TypeScript · 1.4 Hello World · 1.5 Prettier                                                                                                                                           |
-| [2. Getting started](https://the-guild.dev/graphql/yoga-server/tutorial/basic/02-getting-started)                               | 2.1 install `graphql` and `graphql-yoga` · 2.2 initial schema · 2.3 first resolver · 2.4 executable schema · 2.5 first query                                                                                                                                     |
-| [3. GraphQL server](https://the-guild.dev/graphql/yoga-server/tutorial/basic/03-graphql-server)                                 | 3.1 run a GraphQL Yoga server                                                                                                                                                                                                                                    |
-| [4. A simple query](https://the-guild.dev/graphql/yoga-server/tutorial/basic/04-a-simple-query)                                 | 4.1 `feed` query and `Link` type                                                                                                                                                                                                                                 |
-| [5. A simple mutation](https://the-guild.dev/graphql/yoga-server/tutorial/basic/05-a-simple-mutation)                           | 5.1 `postLink` in the schema · 5.2 `postLink` resolver                                                                                                                                                                                                           |
-| [6. Adding a database](https://the-guild.dev/graphql/yoga-server/tutorial/basic/06-adding-a-database)                           | 6.1 install Prisma · 6.2 `prisma init` · 6.3 config and `Link` model · 6.4 first migration · 6.5 query the empty database · 6.6 create a link                                                                                                                    |
-| [7. Connecting server and database](https://the-guild.dev/graphql/yoga-server/tutorial/basic/07-connecting-server-and-database) | 7.1 empty context · 7.2 Prisma Client in the context and the resolvers                                                                                                                                                                                           |
-| [8. Graph relations](https://the-guild.dev/graphql/yoga-server/tutorial/basic/08-graph-relations)                               | 8.1 `Comment` model · 8.2 migration · 8.3 GraphQL schema · 8.4 `postCommentOnLink` · 8.5 `Query.comment` · 8.6 `Link.comments`                                                                                                                                   |
-| [9. Error handling](https://the-guild.dev/graphql/yoga-server/tutorial/basic/09-error-handling)                                 | 9.1 catch comments on non-existing links · 9.2 sanitize `linkId`                                                                                                                                                                                                 |
-| [10. Filtering and pagination](https://the-guild.dev/graphql/yoga-server/tutorial/basic/10-filtering-and-pagination)            | 10.1 filter · 10.2 pagination · 10.3 sanitize `take`                                                                                                                                                                                                             |
-| [11. GraphQL Code Generator](https://the-guild.dev/graphql/yoga-server/tutorial/basic/11-setting-up-graphql-code-generator)     | 11.1 install · 11.2 `schema.graphql` · 11.3 `codegen.ts` · 11.4 first run · 11.5 `feed` · 11.6 `Link` mapper · 11.7 `Link.comments` · 11.8 `Comment` resolver file · 11.9–11.13 optional exercise · 11.14 generated resolvers map · 11.15 ignore generated files |
+| Chapter                                                                                                                         | Steps                                                                                                                                                                                                                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [1. Project setup](https://the-guild.dev/graphql/yoga-server/tutorial/basic/01-project-setup)                                   | 1.1 `npm init` · 1.2 install TypeScript, tsx and cross-env · 1.3 configure TypeScript · 1.4 Hello World · 1.5 Prettier                                                                                                                                                                                                  |
+| [2. Getting started](https://the-guild.dev/graphql/yoga-server/tutorial/basic/02-getting-started)                               | 2.1 install `graphql` and `graphql-yoga` · 2.2 initial schema · 2.3 first resolver · 2.4 executable schema · 2.5 first query                                                                                                                                                                                            |
+| [3. GraphQL server](https://the-guild.dev/graphql/yoga-server/tutorial/basic/03-graphql-server)                                 | 3.1 run a GraphQL Yoga server                                                                                                                                                                                                                                                                                           |
+| [4. A simple query](https://the-guild.dev/graphql/yoga-server/tutorial/basic/04-a-simple-query)                                 | 4.1 `feed` query and `Link` type                                                                                                                                                                                                                                                                                        |
+| [5. A simple mutation](https://the-guild.dev/graphql/yoga-server/tutorial/basic/05-a-simple-mutation)                           | 5.1 `postLink` in the schema · 5.2 `postLink` resolver                                                                                                                                                                                                                                                                  |
+| [6. Adding a database](https://the-guild.dev/graphql/yoga-server/tutorial/basic/06-adding-a-database)                           | 6.1 install Prisma · 6.2 `prisma init` · 6.3 config and `Link` model · 6.4 first migration · 6.5 query the empty database · 6.6 create a link                                                                                                                                                                           |
+| [7. Connecting server and database](https://the-guild.dev/graphql/yoga-server/tutorial/basic/07-connecting-server-and-database) | 7.1 empty context · 7.2 Prisma Client in the context and the resolvers                                                                                                                                                                                                                                                  |
+| [8. Graph relations](https://the-guild.dev/graphql/yoga-server/tutorial/basic/08-graph-relations)                               | 8.1 `Comment` model · 8.2 migration · 8.3 GraphQL schema · 8.4 `postCommentOnLink` · 8.5 `Query.comment` · 8.6 `Link.comments`                                                                                                                                                                                          |
+| [9. Error handling](https://the-guild.dev/graphql/yoga-server/tutorial/basic/09-error-handling)                                 | 9.1 catch comments on non-existing links · 9.2 sanitize `linkId`                                                                                                                                                                                                                                                        |
+| [10. Filtering and pagination](https://the-guild.dev/graphql/yoga-server/tutorial/basic/10-filtering-and-pagination)            | 10.1 filter · 10.2 pagination · 10.3 sanitize `take`                                                                                                                                                                                                                                                                    |
+| [11. GraphQL Code Generator](https://the-guild.dev/graphql/yoga-server/tutorial/basic/11-setting-up-graphql-code-generator)     | 11.1 install · 11.2 `schema.graphql` · 11.3 `codegen.ts` · 11.4 first run · 11.5 `feed` · 11.6 `Link` mapper · 11.7 `Link.comments` · 11.8 `Comment` resolver file · 11.9 `Comment` mapper · 11.10 `Comment.createdAt` · 11.11–11.14 the other resolvers · 11.15 generated resolvers map · 11.16 ignore generated files |
 
 ### Advanced tutorial (`advanced`)
 
@@ -76,20 +79,14 @@ the commands above create them.
 
 ## Differences from the tutorial
 
-- `.gitignore` ignores `node_modules` from step 1.1, the `.env` file that `prisma init` creates (the
-  tutorial does not use it) from step 6.2 and `dev.db` from step 6.4, and the
+- `.gitignore` ignores `node_modules` from step 1.1 and `dev.db` from step 6.4, and the
   `*.generated.*` files are never committed, although the tutorial only adds them to `.gitignore` in
-  step 11.15.
-- Step 1.5 adds a `.prettierrc.json` with the code style of the tutorial (no semicolons, single
-  quotes), so that running Prettier after each step, as the tutorial suggests, keeps the code the same
-  as in the tutorial.
-- Chapter 11: the optional exercise (moving the remaining resolvers, and a `CommentMapper` with a
-  `Comment.createdAt` resolver) is done before switching `src/schema.ts` to the generated resolvers
-  map, so that the server keeps working at every commit.
-- In chapter 11, `npx tsc --noEmit` reports errors from step 11.4 to step 11.12, as it does when you
-  follow the chapter: the resolver files generated in step 11.4 are empty until their implementation
-  is moved over, and `Link.comments` returns Prisma's `Comment`, whose `createdAt` is a `Date`, until
-  the `CommentMapper` is added. The server still runs at these steps, because `src/schema.ts` keeps
-  serving the previous implementation until step 11.14. Every other commit type checks.
-- The optional exercises of chapters 8 (`Query.link`, `Comment.link`) and 9 are not part of the
-  solution.
+  step 11.16.
+
+## Type errors in chapter 11
+
+From step 11.4 to step 11.13, `npx tsc --noEmit` reports errors, as the chapter explains: the resolver
+files that codegen generates are empty until their implementation is moved over, and `Link.comments`
+returns Prisma's `Comment`, whose `createdAt` is a `Date`, until the `Comment` mapper is added. The
+server still runs at these steps, because `src/schema.ts` keeps serving the previous implementation
+until step 11.15. Every other commit type checks.
