@@ -1,5 +1,7 @@
+import { GraphQLError } from 'graphql'
 import { createSchema } from 'graphql-yoga'
 import type { GraphQLContext } from './context'
+import { Prisma } from './generated/prisma/client'
 import type { Link } from './generated/prisma/client'
 
 const typeDefinitions = /* GraphQL */ `
@@ -72,12 +74,21 @@ const resolvers = {
       args: { linkId: string; body: string },
       context: GraphQLContext
     ) {
-      const newComment = await context.prisma.comment.create({
-        data: {
-          linkId: parseInt(args.linkId),
-          body: args.body
-        }
-      })
+      const newComment = await context.prisma.comment
+        .create({
+          data: {
+            body: args.body,
+            linkId: parseInt(args.linkId)
+          }
+        })
+        .catch((err: unknown) => {
+          if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2003') {
+            return Promise.reject(
+              new GraphQLError(`Cannot post comment on non-existing link with id '${args.linkId}'.`)
+            )
+          }
+          return Promise.reject(err)
+        })
 
       return newComment
     }
