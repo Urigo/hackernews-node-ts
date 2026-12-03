@@ -1,21 +1,28 @@
-// 1
 datasource db {
   provider = "sqlite"
 }
 
-// 2
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
 }
 
-// 3
 model Link {
   id          Int      @id @default(autoincrement())
   createdAt   DateTime @default(now())
   description String
   url         String
   comments    Comment[]
+  postedBy    User?    @relation(fields: [postedById], references: [id])
+  postedById  Int?
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  links     Link[]
 }
 
 model Comment {
