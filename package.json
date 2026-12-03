@@ -25,5 +25,9 @@
     "prettier": "3.10.1",
     "tsx": "4.23.15",
     "typescript": "7.0.2"
+  },
+  "dependencies": {
+    "graphql": "17.1.0",
+    "graphql-yoga": "6.1.1"
   }
 }
