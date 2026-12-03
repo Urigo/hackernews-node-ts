@@ -1,7 +1,7 @@
 import type { CommentResolvers } from './../../types.generated'
+
 export const Comment: CommentResolvers = {
-  createdAt: ({ createdAt }, _arg, _ctx) => {
-    /* Comment.createdAt resolver is required because Comment.createdAt and CommentMapper.createdAt are not compatible */
-    return createdAt
-  }
+  // `createdAt` is a `Date` in Prisma and a `String` in the GraphQL schema, which used to be
+  // serialized as the timestamp in milliseconds
+  createdAt: parent => String(parent.createdAt.getTime())
 }
