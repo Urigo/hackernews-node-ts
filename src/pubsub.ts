@@ -1,7 +1,8 @@
 import { createPubSub } from 'graphql-yoga'
+import { Link } from './generated/prisma/client'
 
-// 1
-export type PubSubChannels = {}
+export type PubSubChannels = {
+  newLink: [{ newLink: Link }]
+}
 
-// 2
 export const pubSub = createPubSub<PubSubChannels>()

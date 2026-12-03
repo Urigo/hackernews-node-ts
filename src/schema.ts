@@ -63,6 +63,10 @@ const typeDefinitions = /* GraphQL */ `
     email: String!
     links: [Link!]!
   }
+
+  type Subscription {
+    newLink: Link!
+  }
 `
 
 const resolvers = {
@@ -149,6 +153,8 @@ const resolvers = {
         }
       })
 
+      context.pubSub.publish('newLink', { newLink })
+
       return newLink
     },
     async postCommentOnLink(
@@ -226,6 +232,12 @@ const resolvers = {
 
       // 3
       return { token, user }
+    }
+  },
+  Subscription: {
+    newLink: {
+      subscribe: (parent: unknown, args: {}, context: GraphQLContext) =>
+        context.pubSub.subscribe('newLink')
     }
   }
 }
