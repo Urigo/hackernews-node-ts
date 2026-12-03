@@ -5,7 +5,7 @@ import { sign } from 'jsonwebtoken'
 import { APP_SECRET } from './auth'
 import type { GraphQLContext } from './context'
 import { Prisma } from './generated/prisma/client'
-import { Link, User } from './generated/prisma/client'
+import { Link, User, Vote } from './generated/prisma/client'
 
 const parseIntSafe = (value: string): number | null => {
   if (/^(\d+)$/.test(value)) {
@@ -36,6 +36,7 @@ const typeDefinitions = /* GraphQL */ `
     postCommentOnLink(linkId: ID!, body: String!): Comment!
     signup(email: String!, password: String!, name: String!): AuthPayload
     login(email: String!, password: String!): AuthPayload
+    vote(linkId: ID!): Vote
   }
 
   type Link {
@@ -44,6 +45,7 @@ const typeDefinitions = /* GraphQL */ `
     url: String!
     comments: [Comment!]!
     postedBy: User
+    votes: [Vote!]!
   }
 
   type Comment {
@@ -64,8 +66,15 @@ const typeDefinitions = /* GraphQL */ `
     links: [Link!]!
   }
 
+  type Vote {
+    id: ID!
+    link: Link!
+    user: User!
+  }
+
   type Subscription {
     newLink: Link!
+    newVote: Vote!
   }
 `
 
@@ -129,11 +138,19 @@ const resolvers = {
       }
 
       return context.prisma.link.findUnique({ where: { id: parent.id } }).postedBy()
-    }
+    },
+    votes: (parent: Link, args: {}, context: GraphQLContext) =>
+      context.prisma.link.findUnique({ where: { id: parent.id } }).votes()
   },
   User: {
     links: (parent: User, args: {}, context: GraphQLContext) =>
       context.prisma.user.findUnique({ where: { id: parent.id } }).links()
+  },
+  Vote: {
+    link: (parent: Vote, args: {}, context: GraphQLContext) =>
+      context.prisma.vote.findUnique({ where: { id: parent.id } }).link(),
+    user: (parent: Vote, args: {}, context: GraphQLContext) =>
+      context.prisma.vote.findUnique({ where: { id: parent.id } }).user()
   },
   Mutation: {
     async postLink(
@@ -232,12 +249,52 @@ const resolvers = {
 
       // 3
       return { token, user }
+    },
+    async vote(parent: unknown, args: { linkId: string }, context: GraphQLContext) {
+      // 1
+      if (!context.currentUser) {
+        throw new GraphQLError('You must login in order to use upvote!')
+      }
+
+      // 2
+      const userId = context.currentUser.id
+
+      // 3
+      const vote = await context.prisma.vote.findUnique({
+        where: {
+          linkId_userId: {
+            linkId: Number(args.linkId),
+            userId: userId
+          }
+        }
+      })
+
+      if (vote !== null) {
+        throw new GraphQLError(`Already voted for link: ${args.linkId}`)
+      }
+
+      // 4
+      const newVote = await context.prisma.vote.create({
+        data: {
+          user: { connect: { id: userId } },
+          link: { connect: { id: Number(args.linkId) } }
+        }
+      })
+
+      // 5
+      context.pubSub.publish('newVote', { newVote })
+
+      return newVote
     }
   },
   Subscription: {
     newLink: {
       subscribe: (parent: unknown, args: {}, context: GraphQLContext) =>
         context.pubSub.subscribe('newLink')
+    },
+    newVote: {
+      subscribe: (parent: unknown, args: {}, context: GraphQLContext) =>
+        context.pubSub.subscribe('newVote')
     }
   }
 }
