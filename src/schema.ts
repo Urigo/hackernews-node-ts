@@ -1,11 +1,11 @@
-import { hash } from 'bcryptjs'
+import { compare, hash } from 'bcryptjs'
 import { GraphQLError } from 'graphql'
 import { createSchema } from 'graphql-yoga'
 import { sign } from 'jsonwebtoken'
 import { APP_SECRET } from './auth'
 import type { GraphQLContext } from './context'
 import { Prisma } from './generated/prisma/client'
-import type { Link } from './generated/prisma/client'
+import { Link, User } from './generated/prisma/client'
 
 const parseIntSafe = (value: string): number | null => {
   if (/^(\d+)$/.test(value)) {
@@ -98,6 +98,13 @@ const resolvers = {
       return context.prisma.comment.findUnique({
         where: { id: parseInt(args.id) }
       })
+    },
+    me(parent: unknown, args: {}, context: GraphQLContext) {
+      if (context.currentUser === null) {
+        throw new GraphQLError('Unauthenticated!')
+      }
+
+      return context.currentUser
     }
   },
   Link: {
@@ -111,20 +118,37 @@ const resolvers = {
           linkId: parent.id
         }
       })
+    },
+    postedBy(parent: Link, args: {}, context: GraphQLContext) {
+      if (!parent.postedById) {
+        return null
+      }
+
+      return context.prisma.link.findUnique({ where: { id: parent.id } }).postedBy()
     }
+  },
+  User: {
+    links: (parent: User, args: {}, context: GraphQLContext) =>
+      context.prisma.user.findUnique({ where: { id: parent.id } }).links()
   },
   Mutation: {
     async postLink(
       parent: unknown,
-      args: { description: string; url: string },
+      args: { url: string; description: string },
       context: GraphQLContext
     ) {
+      if (context.currentUser === null) {
+        throw new GraphQLError('Unauthenticated!')
+      }
+
       const newLink = await context.prisma.link.create({
         data: {
           url: args.url,
-          description: args.description
+          description: args.description,
+          postedBy: { connect: { id: context.currentUser.id } }
         }
       })
+
       return newLink
     },
     async postCommentOnLink(
@@ -177,6 +201,30 @@ const resolvers = {
       const token = sign({ userId: user.id }, APP_SECRET)
 
       // 4
+      return { token, user }
+    },
+    async login(
+      parent: unknown,
+      args: { email: string; password: string },
+      context: GraphQLContext
+    ) {
+      // 1
+      const user = await context.prisma.user.findUnique({
+        where: { email: args.email }
+      })
+      if (!user) {
+        throw new GraphQLError('No such user found')
+      }
+
+      // 2
+      const valid = await compare(args.password, user.password)
+      if (!valid) {
+        throw new GraphQLError('Invalid password')
+      }
+
+      const token = sign({ userId: user.id }, APP_SECRET)
+
+      // 3
       return { token, user }
     }
   }
