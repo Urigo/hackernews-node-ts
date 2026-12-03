@@ -20,6 +20,8 @@
   },
   "homepage": "https://github.com/Urigo/hackernews-node-ts#readme",
   "devDependencies": {
+    "@eddeee888/gcg-typescript-resolver-files": "0.21.0",
+    "@graphql-codegen/cli": "8.0.0",
     "@prisma/adapter-better-sqlite3": "7.10.1",
     "@prisma/client": "7.10.1",
     "@types/node": "26.6.11",
